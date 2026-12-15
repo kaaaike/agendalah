@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta
 from agenda_lah import config
 from agenda_lah.models import agendamento_repo, catalogo_repo
 from agenda_lah.services.erros import ErroNegocio
+from agenda_lah.utils import apenas_digitos
 
 
 def proximos_dias(n, hoje=None):
@@ -88,6 +89,19 @@ def agendar_aleatorio(cliente_id, serv_id, dia, inicio, agora=None):
             return ag
     return None
 
+def buscar_convidado(protocolo=None, telefone=""):
+    """Consulta pública: basta o telefone OU o protocolo. Devolve (linhas, pode_cancelar).
+    Só o telefone autoriza cancelar: o protocolo é sequencial e fácil de adivinhar, então sozinho é só leitura.
+    Com os dois informados, o protocolo restringe o resultado do telefone."""
+    tel = apenas_digitos(telefone)
+    if tel:
+        linhas = agendamento_repo.por_telefone_convidado(tel)
+        if protocolo:
+            linhas = [a for a in linhas if a["id"] == protocolo]
+        return linhas, True
+    if protocolo:
+        return agendamento_repo.por_protocolo_convidado(protocolo), False
+    raise ErroNegocio("Informe o telefone ou o número do protocolo.")
 
 def cancelar(ag_id, motivo, cliente_id=None, agora=None):
     """Motivo é obrigatório. A vaga reabre sozinha: a agenda só conta status 'confirmado'."""

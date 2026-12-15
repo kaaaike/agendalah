@@ -40,9 +40,9 @@ def montar_mensagem(status, serv, opcoes, anonimo=False):
 
 def texto_detalhes(a):
     d = date.fromisoformat(a["data"])
-    aviso = ("\n\nGuarde o número do agendamento: com ele e seu telefone você consulta ou cancela "
+    aviso = ("\n\nGuarde o protocolo: com ele ou com seu telefone você consulta, e com o telefone você também cancela, "
              "em *Consultar/cancelar*.") if a["perfil_cliente"] == "convidado" else ""
-    return (f"**Agendamento confirmado (nº {a['id']})**\n\n"
+    return (f"**Agendamento confirmado (protocolo {a['id']})**\n\n"
             f"- Cliente: {a['cliente']}\n- Profissional: {a['profissional']}\n"
             f"- Serviço: {a['servico']} ({a['duracao_min']} min)\n"
             f"- Data: {config.DIAS_PT[d.weekday()]}, {br(a['data'])}\n"

@@ -4,7 +4,7 @@ from datetime import date
 import streamlit as st
 
 from agenda_lah import config
-from agenda_lah.utils import hhmm
+from agenda_lah.utils import apenas_digitos, hhmm
 from agenda_lah.views import componentes
 
 
@@ -50,16 +50,17 @@ def nova_conversa():
     return st.sidebar.button("Nova conversa")
 
 
-def meus_agendamentos(proximos, historico, hoje):
+def meus_agendamentos(proximos, historico, hoje, **opcoes):
     st.subheader("Próximos")
-    p1 = componentes.lista_agendamentos(proximos, "mp", hoje)
+    p1 = componentes.lista_agendamentos(proximos, "mp", hoje, **opcoes)
     st.subheader("Histórico")
-    p2 = componentes.lista_agendamentos(historico, "mh", hoje)
+    p2 = componentes.lista_agendamentos(historico, "mh", hoje, **opcoes)
     return p1 or p2
 
 
 def form_consulta():
-    """Convidado: número do agendamento + telefone funcionam como 'senha'."""
-    num = st.number_input("Número do agendamento", min_value=1, step=1)
+    """Convidado: basta o telefone OU o protocolo. Devolve (protocolo|None, telefone) ao buscar."""
+    st.write("Informe o telefone **ou** o número do protocolo.")
     tel = st.text_input("Telefone usado no agendamento")
-    return (int(num), tel) if st.button("Buscar") else None
+    proto = apenas_digitos(st.text_input("Número do protocolo"))
+    return (int(proto) if proto else None, tel) if st.button("Buscar") else None

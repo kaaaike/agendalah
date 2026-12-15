@@ -106,19 +106,29 @@ def pagina_meus(user):
 
 
 def pagina_consulta(_user):
-    """Convidado: consulta e cancela com número + telefone."""
+    """Convidado: consulta por telefone (mostra todos daquele número) ou por protocolo (um agendamento)."""
     busca = cliente_view.form_consulta()
     if busca:
         st.session_state.busca = busca  # guardado para o cancelamento sobreviver ao rerun
-    if st.session_state.get("busca"):
-        numero, tel = st.session_state.busca
-        linhas = agendamento_repo.por_numero_e_telefone(numero, apenas_digitos(tel))
-        if linhas:
-            pedido = componentes.lista_agendamentos(linhas, "cv", date.today().isoformat())
-            tratar_cancelamento(pedido, linhas, restringir=True)
-        else:
-            componentes.erro("Não encontramos um agendamento com esses dados.")
-
+    if not st.session_state.get("busca"):
+        return
+    protocolo, tel = st.session_state.busca
+    try:
+        linhas, pode_cancelar = agenda_service.buscar_convidado(protocolo, tel)
+    except ErroNegocio as e:
+        componentes.aviso(str(e))
+        return
+    if not linhas:
+        componentes.erro("Não encontramos agendamentos com esses dados.")
+        return
+    if not pode_cancelar:
+        componentes.info("Para cancelar, busque pelo telefone usado no agendamento.")
+    hoje = date.today().isoformat()
+    proximos = [a for a in linhas if a["status"] == "confirmado" and a["data"] >= hoje]
+    ids = {a["id"] for a in proximos}
+    pedido = cliente_view.meus_agendamentos(proximos, [a for a in linhas if a["id"] not in ids], hoje,
+                                            privado=True, pode_cancelar=pode_cancelar)
+    tratar_cancelamento(pedido, linhas, restringir=True)
 
 def painel(user):
     convidado = user["perfil"] == "convidado"

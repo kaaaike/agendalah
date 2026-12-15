@@ -40,22 +40,24 @@ def titulo(texto):
     st.header(texto)
 
 
-def lista_agendamentos(linhas, prefixo, hoje):
+def lista_agendamentos(linhas, prefixo, hoje, privado=False, pode_cancelar=True):
     """Lista com botão de cancelar (motivo obrigatório). Devolve (id, motivo) quando confirmam."""
     if not linhas:
         st.info("Nenhum agendamento.")
     pedido = None
     for a in linhas:
         c1, c2 = st.columns([5, 1])
-        tel = f" · 📞 {a['telefone']}" if a["telefone"] else ""
+                # privado (busca pública do convidado): só o primeiro nome e sem telefone
+        tel = f" · 📞 {a['telefone']}" if a["telefone"] and not privado else ""
+        cliente = a["cliente"].split()[0] if privado else a["cliente"]
         marca_ = " · ❌ cancelado" if a["status"] == "cancelado" else ""
-        c1.write(f"**nº {a['id']} · {br(a['data'])} {hhmm(a['inicio_min'])}–{hhmm(a['fim_min'])}** · "
-                 f"{a['profissional']} · {a['servico']} · {a['cliente']}{tel}{marca_}")
+        c1.write(f"**protocolo {a['id']} · {br(a['data'])} {hhmm(a['inicio_min'])}–{hhmm(a['fim_min'])}** · "
+                 f"{a['profissional']} · {a['servico']} · {cliente}{tel}{marca_}")
         if a["motivo_cancelamento"]:
             c1.caption(f"Motivo do cancelamento: {a['motivo_cancelamento']}")
-        if a["status"] == "confirmado" and a["data"] >= hoje:
-            with c2.popover("Cancelar"):
-                motivo = st.text_area("Motivo do cancelamento (obrigatório)", key=f"mt{prefixo}{a['id']}")
+            if pode_cancelar and a["status"] == "confirmado" and a["data"] >= hoje:
+                with c2.popover("Cancelar"):
+                    motivo = st.text_area("Motivo do cancelamento (obrigatório)", key=f"mt{prefixo}{a['id']}")
                 if st.button("Confirmar cancelamento", key=f"ok{prefixo}{a['id']}"):
                     pedido = (a["id"], motivo)
     return pedido

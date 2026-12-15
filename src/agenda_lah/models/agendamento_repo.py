@@ -61,6 +61,10 @@ def do_cliente(cliente_id):
     return buscar(SQL_LISTA + "a.cliente_id=? ORDER BY a.data DESC, a.inicio_min DESC", (cliente_id,))
 
 
-def por_numero_e_telefone(numero, telefone):
-    """Convidado: número + telefone funcionam como 'senha' de consulta."""
-    return buscar(SQL_LISTA + "a.id=? AND u.telefone=? AND u.perfil='convidado'", (numero, telefone))
+def por_telefone_convidado(telefone):
+    """Todos os agendamentos de convidados com esse telefone (cada reserva cria um registro de convidado)."""
+    return buscar(SQL_LISTA + "u.telefone=? AND u.perfil='convidado' ORDER BY a.data, a.inicio_min", (telefone,))
+
+
+def por_protocolo_convidado(protocolo):
+    return buscar(SQL_LISTA + "a.id=? AND u.perfil='convidado'", (protocolo,))

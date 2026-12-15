@@ -39,6 +39,14 @@ def candidatos(nome, lista):
     exato = [x for x in lista if normalizar(x["nome"]) == n]
     return exato or [x for x in lista if n in normalizar(x["nome"]) or normalizar(x["nome"]) in n]
 
+def servico_aproximado(texto, lista):
+    """Casa 'orçamento de obra' com 'Orçamento para empreitar Obra' pelos radicais das palavras (NLTK).
+    Só devolve quando há um único vencedor claro; empate ou zero palavras em comum = não adivinha."""
+    alvo = nlp.radicais(texto or "")
+    placar = sorted(((len(alvo & nlp.radicais(s["nome"])), s["id"], s) for s in lista), key=lambda x: (-x[0], x[1]))
+    if placar and placar[0][0] > 0 and (len(placar) == 1 or placar[0][0] > placar[1][0]):
+        return placar[0][2]
+    return None
 
 def extrair_pedido(texto, servicos, funcs, hoje=None):
     """O LLM só entende o texto (serviço, datas, horário). Quem decide a disponibilidade é o banco."""
@@ -107,14 +115,19 @@ def responder(texto, pedido, agora=None):
             return f"Temos mais de um profissional com esse nome: {', '.join(f['nome'] for f in achados)}. Com qual você quer?", []
         return f"Não encontrei {citado}. Nossos profissionais: {', '.join(f['nome'] for f in funcs)}. Com qual você quer?", []
     escolhido = achados[0] if achados else None
-    serv = achar(pedido.get("servico"), servicos)
-    if not serv:  # oferece só o que faz sentido: serviços do profissional citado, ou os que alguém realiza
+        # oferta = só o que faz sentido: serviços do profissional citado, ou os que alguém realiza
+    oferta = (catalogo_repo.servicos_do_profissional(escolhido["id"]) if escolhido
+              else catalogo_repo.servicos_com_profissional())
+    serv = achar(pedido.get("servico"), servicos) or servico_aproximado(pedido.get("servico") or texto, oferta)
+    if not serv and escolhido and len(oferta) == 1 and not pedido.get("servico"):
+        serv = oferta[0]  # única opção do profissional e o cliente não citou outra: não precisa perguntar
+    if serv:
+        pedido["servico"] = serv["nome"]  # grava o nome oficial: as próximas mensagens não dependem do LLM acertar
+    else:
+        if escolhido and not oferta:
+            return f"{escolhido['nome']} ainda não tem serviços cadastrados. Ligue para {config.TELEFONE}.", []
         if escolhido:
-            oferta = catalogo_repo.servicos_do_profissional(escolhido["id"])
-            if not oferta:
-                return f"{escolhido['nome']} ainda não tem serviços cadastrados. Ligue para {config.TELEFONE}.", []
             return f"Com {escolhido['nome']} temos: {', '.join(s['nome'] for s in oferta)}. Qual você quer?", []
-        oferta = catalogo_repo.servicos_com_profissional()
         return f"Qual serviço você quer? Temos: {', '.join(s['nome'] for s in oferta)}.", []
     profs = catalogo_repo.profissionais_do_servico(serv["id"])
     if not profs:
