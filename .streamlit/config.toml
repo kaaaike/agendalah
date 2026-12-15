@@ -1,0 +1,11 @@
+# Tema com as cores do logo Agenda Lah! (roxo) e rosa nos links; modo claro fixo (o logo foi pensado para fundo claro)
+[theme]
+base = "light"
+primaryColor = "#5A26AF"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4EFFB"
+textColor = "#2B1B4B"
+linkColor = "#F75C7E"
+
+[client]
+toolbarMode = "minimal"   # esconde o menu de desenvolvedor para o cliente final
