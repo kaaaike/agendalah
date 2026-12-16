@@ -32,7 +32,7 @@ MOTIVO_MIN = 5  # tamanho mínimo do motivo de cancelamento
 ALEATORIO = 0   # id fictício de "Profissional aleatório"
 DIAS_PT = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
 SERVICOS_INICIAIS = {
-    "Corte de cabelo (masculino)": 30,
+    "Corte de cabelo (Masculino)": 30,
     "Barba": 30,
     "Corte de cabelo (Feminino)": 120,
     "Unhas pé + mão": 60,
