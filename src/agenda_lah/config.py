@@ -38,17 +38,14 @@ SERVICOS_INICIAIS = (
     "Unhas do pé",
     "Unhas da mão",
     "Sobrancelha",
-    "Pedreiro",
-    "Unhas",
-    "Sobrancelhas",
-    "Cabeleireira",
+    "Sobrancelha de Henna",
+    "Orçamento de Obra/ Reforma",
 )  # 30 min cada
 
 PROFISSIONAIS_INICIAIS = {
-    "Carlinhos": ["Pedreiro"],
-    "Joaquina": ["Unhas"],
-    "João": ["Barba"],
-    "Maria": ["Sobrancelhas"],
-    "Maria Sobrancelhas": ["Sobrancelhas"],
-    "Valentina": ["Cabeleireira"],
+    "Carlinhos - Pedreiro",
+    "Joaquina - Unhas",
+    "João - Barbeiro",
+    "Maria - Sobrancelhas",
+    "Valentina - Cabeleireira"
 }
