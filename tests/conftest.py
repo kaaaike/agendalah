@@ -1,3 +1,4 @@
+"""Fixtures: banco SQLite temporário por teste e um salão pronto (Ana: corte+micro 2h, Bia: corte)."""
 from datetime import datetime
 
 import pytest
