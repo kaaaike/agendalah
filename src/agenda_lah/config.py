@@ -31,16 +31,17 @@ DIAS_A_FRENTE = 60
 MOTIVO_MIN = 5  # tamanho mínimo do motivo de cancelamento
 ALEATORIO = 0   # id fictício de "Profissional aleatório"
 DIAS_PT = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
-SERVICOS_INICIAIS = (
-    "Corte de cabelo (masculino)",
-    "Barba",
-    "Corte de cabelo (Feminino)",
-    "Unhas do pé",
-    "Unhas da mão",
-    "Sobrancelha",
-    "Sobrancelha de Henna",
-    "Orçamento de Obra/ Reforma",
-)  # 30 min cada
+SERVICOS_INICIAIS = {
+    "Corte de cabelo (masculino)": 30,
+    "Barba": 30,
+    "Corte de cabelo (Feminino)": 120,
+    "Unhas pé + mão": 60,
+    "Unhas do pé": 30,
+    "Unhas da mão": 30,
+    "Sobrancelha": 30,
+    "Sobrancelha de Henna": 60,
+    "Orçamento de Obra/ Reforma": 120,
+}
 
 PROFISSIONAIS_INICIAIS = {
     "Carlinhos - Pedreiro",

@@ -7,8 +7,8 @@ from agenda_lah.services import auth_service
 # valor = lista de nomes exatos em SERVICOS_INICIAIS (deixe [] se não quiser vincular agora).
 VINCULOS_INICIAIS = {
     "Carlinhos - Pedreiro": ["Orçamento de Obra/ Reforma"],
-    "Joaquina - Unhas": ["Unhas do pé", "Unhas da mão"],
-    "João - Barbeiro": ["Barba", "Corte de cabelo (masculino)"],
+    "Joaquina - Unhas": ["Unhas do pé", "Unhas da mão", "Unhas pé + mão",],
+    "João - Barbeiro": ["Barba", "Corte de cabelo (Masculino)"],
     "Maria - Sobrancelhas": ["Sobrancelha", "Sobrancelha de Henna"],
     "Valentina - Cabeleireira": ["Corte de cabelo (Feminino)"],
 }
@@ -19,9 +19,9 @@ def preparar():
     auth_service.garantir_admin()
 
     servicos_existentes = {r["nome"]: r["id"] for r in catalogo_repo.todos_servicos()}
-    for nome in config.SERVICOS_INICIAIS:
+    for nome, duracao in config.SERVICOS_INICIAIS.items():
         if nome not in servicos_existentes:
-            catalogo_repo.criar_servico(nome, 30)
+            catalogo_repo.criar_servico(nome, duracao)
 
     servicos_por_nome = {r["nome"]: r["id"] for r in catalogo_repo.todos_servicos()}
 
