@@ -71,3 +71,10 @@ def definir_vinculos(func_id, servico_ids):
         raise
     finally:
         con.close()
+
+def todos_profissionais():
+    return buscar("SELECT * FROM funcionarios ORDER BY nome")
+
+
+def todos_servicos():
+    return buscar("SELECT * FROM servicos ORDER BY nome")
